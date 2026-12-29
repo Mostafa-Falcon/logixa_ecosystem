@@ -75,7 +75,7 @@ class CounterStore extends LxStore {
 
 ```yaml
 dependencies:
-  logixa_db_sync: ^3.4.0
+  logixa_db_sync: ^3.3.0
 ```
 
 ```dart
@@ -411,7 +411,7 @@ Each package versions independently under Semantic Versioning:
 | :--- | :--- | :--- |
 | `logixa_design_system` | 1.3.8 | Minor for new widgets/tokens, patch for fixes |
 | `logixa_state` | 1.3.1 | Minor for new primitives, patch for fixes |
-| `logixa_db_sync` | 3.4.0 | Minor for new adapters/events, patch for fixes |
+| `logixa_db_sync` | 3.3.0 | Minor for new adapters/events, patch for fixes |
 | `logixa_math` | 1.3.1 | Minor for new algorithms, patch for fixes |
 | `logixa_logger` | 1.2.1 | Minor for new sinks/formatters, patch for fixes |
 
