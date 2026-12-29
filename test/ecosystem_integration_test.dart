@@ -5,6 +5,11 @@
 // fails before the documentation does.
 import 'dart:async';
 
+// Flutter 3.47+ deprecates package:flutter/material.dart in favor of the
+// material_ui package. logixa_design_system still returns the Flutter-era
+// ThemeData/MaterialApp types, so the suite keeps using the legacy import and
+// silences the deprecation at the import instead of pulling in material_ui.
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:logixa_db_sync/logixa_db_sync.dart';
