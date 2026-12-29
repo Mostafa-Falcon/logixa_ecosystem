@@ -14,16 +14,11 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  logixa_db_sync:
-    path: ../logixa_db_sync
-  logixa_design_system:
-    path: ../logixa_design_system
-  logixa_logger:
-    path: ../logixa_logger
-  logixa_math:
-    path: ../logixa_math
-  logixa_state:
-    path: ../logixa_state
+  logixa_db_sync: ^3.3.0
+  logixa_design_system: ^1.3.8
+  logixa_logger: ^1.2.1
+  logixa_math: ^1.3.1
+  logixa_state: ^1.3.1
 
 dev_dependencies:
   flutter_test:
