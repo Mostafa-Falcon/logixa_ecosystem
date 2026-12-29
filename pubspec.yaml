@@ -1,0 +1,34 @@
+name: logixa_ecosystem
+description: >-
+  Integration guide and verification suite for the Logixa Digital Systems
+  package ecosystem. Proves that logixa_design_system, logixa_state,
+  logixa_db_sync, logixa_math and logixa_logger can be adopted standalone or
+  combined, without mandatory coupling between them.
+version: 1.0.0
+publish_to: none
+
+environment:
+  sdk: ^3.13.0
+  flutter: ">=3.24.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  logixa_db_sync:
+    path: ../logixa_db_sync
+  logixa_design_system:
+    path: ../logixa_design_system
+  logixa_logger:
+    path: ../logixa_logger
+  logixa_math:
+    path: ../logixa_math
+  logixa_state:
+    path: ../logixa_state
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  very_good_analysis: ^8.0.0
+
+flutter:
+  uses-material-design: true
