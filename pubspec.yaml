@@ -14,11 +14,13 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  # Pinned to verified latest published pub.dev constraints (run `flutter pub upgrade`
+  # only after newer tags finish publishing on pub.dev).
   logixa_db_sync: ^3.5.0
   logixa_design_system: ^1.4.0
-  logixa_logger: ^1.2.1
-  logixa_math: ^1.3.1
-  logixa_router: ^0.1.1
+  logixa_logger: ^1.2.2
+  logixa_math: ^1.4.1
+  logixa_router: ^0.2.2
   logixa_state: ^1.3.1
 
 dev_dependencies:

@@ -11,3 +11,7 @@ build/
 *.iml
 .DS_Store
 Thumbs.db
+
+# Python tooling bytecode
+__pycache__/
+*.pyc

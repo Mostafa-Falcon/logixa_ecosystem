@@ -19,27 +19,22 @@ Integration guide and verification suite proving that the Logixa packages compos
 How to adopt the Logixa packages **standalone** or **combined** — with
 zero mandatory coupling between them.
 
-## Installation
+## Package status & role
 
-```yaml
-dependencies:
-  logixa_ecosystem: ^1.0.0
-```
-
-```dart
-import 'package:logixa_ecosystem/logixa_ecosystem.dart';
-```
-
-This package is the integration guide and verification suite; the runtime
-packages themselves are added individually as shown below.
+`logixa_ecosystem` is marked `publish_to: none` and serves as the
+**integration guide, compatibility matrix, and release certification suite** for
+the ecosystem — it is **not** a package published to `pub.dev`. Add individual
+runtime packages to your app instead:
 
 ---
 
-## The one rule: no package depends on another
+## The independence rule (and explicit exceptions)
 
-Every Logixa package is published independently and declares **zero**
-cross-package dependencies. That is a hard architectural rule, not an
-accident:
+Every published runtime package declares **zero** cross-package dependencies.
+`logixa_ecosystem` and `logixa_cli` (tool registry) are explicit exceptions:
+`logixa_ecosystem` depends on all runtime packages *by design* to test their
+interoperability, while `logixa_cli` inspects them without importing their
+runtime code.
 
 | Package | Runtime dependencies | Depends on another Logixa package? |
 | :--- | :--- | :--- |
@@ -49,6 +44,7 @@ accident:
 | [`logixa_math`](https://pub.dev/packages/logixa_math) | `meta` | No |
 | [`logixa_router`](https://pub.dev/packages/logixa_router) | `meta` | No |
 | [`logixa_logger`](https://pub.dev/packages/logixa_logger) | `meta` | No |
+| **`logixa_ecosystem`** (internal suite) | All runtime packages (above) | Yes (by design, `publish_to: none`) |
 
 **Consequences:**
 
@@ -68,7 +64,7 @@ Pick only what you need. Each snippet below is self-contained.
 
 ```yaml
 dependencies:
-  logixa_design_system: ^1.4.1
+  logixa_design_system: ^1.4.0
 ```
 
 ```dart
@@ -86,7 +82,7 @@ MaterialApp(
 
 ```yaml
 dependencies:
-  logixa_state: ^1.3.2
+  logixa_state: ^1.3.1
 ```
 
 ```dart
@@ -102,7 +98,7 @@ class CounterStore extends LxStore {
 
 ```yaml
 dependencies:
-  logixa_db_sync: ^3.6.1
+  logixa_db_sync: ^3.5.0
 ```
 
 ```dart
@@ -453,28 +449,35 @@ import `logixa_logger`.
 
 ## Versioning policy
 
-Each package versions independently under Semantic Versioning:
+Each package versions independently under Semantic Versioning. Always pin to a
+verified **pub.dev** release in application `pubspec.yaml` files rather than an
+unpublished `main` tag:
 
-| Package | Current (pub.dev) | Bump policy |
-| :--- | :--- | :--- |
-| `logixa_design_system` | 1.4.1 | Minor for new widgets/tokens, patch for fixes |
-| `logixa_state` | 1.3.2 | Minor for new primitives, patch for fixes |
-| `logixa_db_sync` | 3.6.1 | Minor for new adapters/events, patch for fixes |
-| `logixa_math` | 1.4.1 | Minor for new algorithms, patch for fixes |
-| `logixa_logger` | 1.2.2 | Minor for new sinks/formatters, patch for fixes |
-| `logixa_router` | 0.2.2 | Minor for matcher/navigation features, patch for fixes |
+| Package | Verified pub.dev | GitHub `main` | Bump policy |
+| :--- | :--- | :--- | :--- |
+| `logixa_design_system` | `1.4.0` | `1.4.1` | Minor for new widgets/tokens, patch for fixes |
+| `logixa_state` | `1.3.1` | `1.3.2` | Minor for new primitives, patch for fixes |
+| `logixa_db_sync` | `3.5.0` | `3.6.1` | Minor for new adapters/events, patch for fixes |
+| `logixa_math` | `1.4.1` | `1.5.0` | Minor for new algorithms, patch for fixes |
+| `logixa_logger` | `1.2.2` | `1.2.2` | Minor for new sinks/formatters, patch for fixes |
+| `logixa_router` | `0.2.2` | `0.3.0` | Minor for matcher/navigation features, patch for fixes |
+| `logixa_cli` | `0.3.1` | `0.3.1` | Minor for CLI commands, patch for diagnostics fixes |
 
-Because there are no inter-package constraints, upgrading one package can
-never break another.
+Because there are no inter-package constraints between runtime packages,
+upgrading one package never forces an upgrade of another. `logixa_ecosystem`
+is excluded from this rule by design: it pins every runtime package together
+so the integration matrix is verified against one known-good set of releases.
 
 ---
 
 <!-- LOGIXA:ECOSYSTEM -->
 ## Part of the Logixa ecosystem
 
-Every Logixa package is **standalone by default** — adopt only what you
-need. They are also designed to compose: no package depends on another,
-so you can mix and match freely without version lock-in.
+Every **published runtime** Logixa package is **standalone by default** —
+adopt only what you need. They also compose without lock-in: no runtime
+package depends on another, and `logixa_ecosystem` (this internal suite,
+`publish_to: none`) is the deliberate exception that depends on all of them to
+verify interoperability and release compatibility.
 
 | Package | Use it for |
 | :--- | :--- |

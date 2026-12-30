@@ -20,3 +20,8 @@ All notable changes to `logixa_ecosystem` are documented here.
   four-package, five-package scenarios).
 - Strict static analysis configuration aligned with the rest of the Logixa
   packages (`very_good_analysis` + strict casts/raw-types/inference).
+- **Audit hardening:** aligned consumer snippets with verified pub.dev releases;
+  added explicit ecosystem exception wording, strict dependency-isolation and
+  public API contract tests, compatibility matrices, release/quality policy
+  docs, and automation scripts (`check_versions`, `check_dependencies`,
+  `check_api_snapshots`, `verify_releases`).

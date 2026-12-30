@@ -1,0 +1,48 @@
+schema_version: 1
+policy:
+  pure_dart_floor: "Keep minimum Dart SDK as low as language features allow."
+  flutter_floor: "Declare lowest verified Flutter SDK required by runtime APIs or transitive packages."
+  verified_environment:
+    dart: "3.14.2"
+    flutter: "3.50.2"
+
+packages:
+  logixa_cli:
+    dart: "^3.13.0"
+    flutter: null
+    pure_dart: true
+    platforms: [windows, linux, macos]
+  logixa_logger:
+    dart: "^3.13.0"
+    flutter: null
+    pure_dart: true
+    platforms: [windows, linux, macos, android, ios, web]
+  logixa_math:
+    dart: "^3.13.0"
+    flutter: null
+    pure_dart: true
+    platforms: [windows, linux, macos, android, ios, web]
+  logixa_router:
+    dart: "^3.13.0"
+    flutter: null
+    pure_dart: true
+    platforms: [windows, linux, macos, android, ios, web]
+  logixa_state:
+    dart: "^3.8.0"
+    flutter: ">=3.24.0"
+    pure_dart_core_entrypoint: "lib/core.dart"
+    platforms: [windows, linux, macos, android, ios, web]
+  logixa_db_sync:
+    dart: "^3.13.0"
+    flutter: ">=3.24.0"
+    platforms: [windows, linux, macos, android, ios]
+  logixa_design_system:
+    dart: "^3.13.0"
+    flutter: ">=3.47.0"
+    sdk_floor_note: "Bound by google_fonts ^9.0.0"
+    platforms: [windows, linux, macos, android, ios, web]
+  logixa_ecosystem:
+    dart: "^3.13.0"
+    flutter: ">=3.24.0"
+    publish_to: none
+    platforms: [windows, linux, macos, android, ios, web]

@@ -1,0 +1,42 @@
+schema_version: 1
+packages:
+  logixa_design_system:
+    pub_dev: "1.4.0"
+    main_version: "1.4.1"
+    publish_to_pub_dev: true
+    cross_logixa_deps_allowed: false
+  logixa_state:
+    pub_dev: "1.3.1"
+    main_version: "1.3.2"
+    publish_to_pub_dev: true
+    cross_logixa_deps_allowed: false
+  logixa_db_sync:
+    pub_dev: "3.5.0"
+    main_version: "3.6.1"
+    publish_to_pub_dev: true
+    cross_logixa_deps_allowed: false
+  logixa_math:
+    pub_dev: "1.4.1"
+    main_version: "1.5.0"
+    publish_to_pub_dev: true
+    cross_logixa_deps_allowed: false
+  logixa_logger:
+    pub_dev: "1.2.2"
+    main_version: "1.2.2"
+    publish_to_pub_dev: true
+    cross_logixa_deps_allowed: false
+  logixa_router:
+    pub_dev: "0.2.2"
+    main_version: "0.3.0"
+    publish_to_pub_dev: true
+    cross_logixa_deps_allowed: false
+  logixa_cli:
+    pub_dev: "0.3.1"
+    main_version: "0.3.1"
+    publish_to_pub_dev: true
+    cross_logixa_deps_allowed: false
+  logixa_ecosystem:
+    pub_dev: null
+    main_version: "1.0.0"
+    publish_to_pub_dev: false
+    cross_logixa_deps_allowed: true
