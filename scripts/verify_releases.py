@@ -79,6 +79,7 @@ def main() -> int:
 
     checks: list[list[str]] = [
         [sys.executable, str(scripts_dir / "check_dependencies.py"), "--packages-root", str(root)],
+        [sys.executable, str(scripts_dir / "check_semver.py")],
         [
             sys.executable,
             str(scripts_dir / "check_versions.py"),

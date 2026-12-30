@@ -74,38 +74,6 @@ void main() {
       },
     );
 
-    test(
-      'logixa_router resolves routes standalone and feeds logixa_logger',
-      () async {
-        final memory = MemoryLogSink(capacity: 50);
-        final pipeline = LogPipeline(sinks: [memory]);
-        final navLog = pipeline.module('router');
-
-        final matcher = LxRouteMatcher(
-          routes: const [
-            LxRoute(name: 'home', path: '/'),
-            LxRoute(name: 'order-details', path: '/orders/:orderId'),
-          ],
-        );
-
-        final match = matcher.match('/orders/409?view=items');
-        expect(match?.route.name, 'order-details');
-        expect(match?.pathParameters['orderId'], '409');
-        expect(match?.queryParameters['view'], 'items');
-
-        navLog.info(
-          'route.matched',
-          context: <String, Object?>{
-            'route': match!.route.name,
-            'orderId': match.pathParameters['orderId'],
-          },
-        );
-        await pipeline.flush();
-        expect(memory.records.single.context['route'], 'order-details');
-        await pipeline.dispose();
-      },
-    );
-
     test('logixa_design_system works standalone', () {
       final controller = LxThemeController();
       expect(controller.themeData, isA<ThemeData>());

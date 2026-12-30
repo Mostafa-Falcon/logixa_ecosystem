@@ -88,6 +88,150 @@ def query_pub_dev(package: str) -> str | None:
         return None
 
 
+# --- Semantic version constraint checks -------------------------------------
+#
+# The ecosystem pins `pkg: ^X.Y.Z` and must only advertise versions that
+# pub.dev can actually serve. A plain numeric comparison (`(1, 5, 0) > (1, 4,
+# 1)`) is wrong in two directions: it treats `1.10.0` as older than `1.9.0`
+# and it cannot tell a pre-release (`1.5.0-dev.1`) from a stable release.
+#
+# What we need is: "does the caret constraint declared in the ecosystem
+# pubspec match the version currently published on pub.dev?" The constraint
+# is satisfied by a published version when the published version lies inside
+# the caret interval [floor, ceiling). That is exactly `PubSemVer.allows`.
+
+_SEMVER_RE = re.compile(
+    r"^(?P<major>0|[1-9]\d*)\.(?P<minor>0|[1-9]\d*)\.(?P<patch>0|[1-9]\d*)"
+    r"(?:-(?P<pre>[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?"
+    r"(?:\+(?P<build>[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?$"
+)
+
+
+class PubSemVer:
+    """A strict SemVer 2.0.0 version with the ordering rules pub uses."""
+
+    __slots__ = ("major", "minor", "patch", "pre")
+
+    def __init__(self, major: int, minor: int, patch: int, pre: tuple[str, ...] = ()):
+        self.major = major
+        self.minor = minor
+        self.patch = patch
+        self.pre = pre
+
+    @classmethod
+    def try_parse(cls, raw: str) -> "PubSemVer | None":
+        match = _SEMVER_RE.match(raw.strip())
+        if not match:
+            return None
+        pre = tuple(match.group("pre").split(".")) if match.group("pre") else ()
+        return cls(int(match.group("major")), int(match.group("minor")), int(match.group("patch")), pre)
+
+    @property
+    def is_prerelease(self) -> bool:
+        return bool(self.pre)
+
+    def _compare_pre(self, other: "PubSemVer") -> int:
+        # A version without a pre-release has higher precedence than one with.
+        if not self.pre and not other.pre:
+            return 0
+        if not self.pre:
+            return 1
+        if not other.pre:
+            return -1
+        for a, b in zip(self.pre, other.pre):
+            a_num, b_num = a.isdigit(), b.isdigit()
+            if a_num and b_num:
+                if int(a) != int(b):
+                    return -1 if int(a) < int(b) else 1
+            elif a_num != b_num:
+                # Numeric identifiers always have lower precedence than
+                # alphanumeric ones (SemVer 2.0.0 §11.4.4).
+                return -1 if a_num else 1
+            elif a != b:
+                return -1 if a < b else 1
+        if len(self.pre) != len(other.pre):
+            return -1 if len(self.pre) < len(other.pre) else 1
+        return 0
+
+    def compare(self, other: "PubSemVer") -> int:
+        for a, b in ((self.major, other.major), (self.minor, other.minor), (self.patch, other.patch)):
+            if a != b:
+                return -1 if a < b else 1
+        return self._compare_pre(other)
+
+    def __lt__(self, other: "PubSemVer") -> bool:
+        return self.compare(other) < 0
+
+    def __le__(self, other: "PubSemVer") -> bool:
+        return self.compare(other) <= 0
+
+    def __eq__(self, other: object) -> bool:
+        return isinstance(other, PubSemVer) and self.compare(other) == 0
+
+    def __hash__(self) -> int:
+        return hash((self.major, self.minor, self.patch, self.pre))
+
+    def __str__(self) -> str:
+        text = f"{self.major}.{self.minor}.{self.patch}"
+        if self.pre:
+            text += "-" + ".".join(self.pre)
+        return text
+
+
+class CaretRange:
+    """`^X.Y.Z` -> [X.Y.Z, next breaking version)."""
+
+    def __init__(self, minimum: PubSemVer):
+        self.minimum = minimum
+
+    @classmethod
+    def parse(cls, raw: str) -> "CaretRange | None":
+        text = raw.strip()
+        if not text.startswith("^"):
+            return None
+        minimum = PubSemVer.try_parse(text[1:])
+        if minimum is None:
+            return None
+        return cls(minimum)
+
+    @property
+    def ceiling(self) -> PubSemVer:
+        m = self.minimum
+        if m.major > 0:
+            return PubSemVer(m.major + 1, 0, 0)
+        if m.minor > 0:
+            return PubSemVer(0, m.minor + 1, 0)
+        return PubSemVer(0, 0, m.patch + 1)
+
+    def allows(self, version: PubSemVer) -> bool:
+        """Whether [version] satisfies the caret constraint."""
+        # Pre-releases are only matched when the lower bound opts into the same
+        # [major, minor, patch] tuple, mirroring pub's pre-release rule.
+        if version.is_prerelease:
+            same_tuple = (version.major, version.minor, version.patch) == (
+                self.minimum.major,
+                self.minimum.minor,
+                self.minimum.patch,
+            )
+            if not (self.minimum.is_prerelease and same_tuple):
+                return False
+        return self.minimum <= version < self.ceiling
+
+
+def pin_allows(pin: str, published: str) -> bool | None:
+    """Whether the ecosystem pin [pin] (e.g. `^1.4.0`) allows [published].
+
+    Returns `None` when either side is not a caret constraint / SemVer, so the
+    caller can report the unparseable value instead of guessing.
+    """
+    caret = CaretRange.parse(pin)
+    version = PubSemVer.try_parse(published)
+    if caret is None or version is None:
+        return None
+    return caret.allows(version)
+
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -146,16 +290,33 @@ def main() -> int:
             else:
                 status_note += f" pub.dev={pub_ver}"
                 m_pin = re.search(
-                    rf"^\s+{re.escape(pkg)}:\s*\^([0-9]+\.[0-9]+\.[0-9]+)",
+                    rf"^\s+{re.escape(pkg)}:\s*(\S+)",
                     eco_pubspec,
                     re.MULTILINE,
                 )
-                if m_pin and tuple(map(int, m_pin.group(1).split("."))) > tuple(
-                    map(int, pub_ver.split("."))
-                ):
-                    failures.append(
-                        f"logixa_ecosystem pins {pkg}: ^{m_pin.group(1)} > live pub.dev {pub_ver}"
-                    )
+                if not m_pin:
+                    # `logixa_cli` is a developer tool that the suite does not
+                    # depend on, so the ecosystem does not pin it.
+                    if pkg == "logixa_cli":
+                        status_note += " (not pinned: developer tool)"
+                    else:
+                        failures.append(
+                            f"logixa_ecosystem does not pin {pkg} in pubspec.yaml"
+                        )
+                else:
+                    pin = m_pin.group(1)
+                    allowed = pin_allows(pin, pub_ver)
+                    if allowed is None:
+                        failures.append(
+                            f"logixa_ecosystem pins {pkg}: {pin!r}, which is not "
+                            f"a caret constraint on a SemVer version (live "
+                            f"pub.dev {pub_ver})"
+                        )
+                    elif not allowed:
+                        failures.append(
+                            f"logixa_ecosystem pins {pkg}: {pin}, which does "
+                            f"not allow live pub.dev {pub_ver}"
+                        )
         print(f"  {pkg.ljust(22)} {status_note}")
 
     if failures:
