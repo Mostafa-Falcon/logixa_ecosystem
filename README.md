@@ -75,7 +75,7 @@ class CounterStore extends LxStore {
 
 ```yaml
 dependencies:
-  logixa_db_sync: ^3.3.0
+  logixa_db_sync: ^3.5.0
 ```
 
 ```dart
