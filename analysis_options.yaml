@@ -1,0 +1,33 @@
+include: package:very_good_analysis/analysis_options.yaml
+
+analyzer:
+  exclude:
+    - build/**
+    # Flutter 3.47's AnalysisOptionsMigration (run by `flutter pub get`)
+    # unconditionally requires every platform exclude, whether or not the
+    # directory exists, and appends the missing ones to this file. That rewrite
+    # dirties the tree and makes `dart pub publish --dry-run` fail in CI, so the
+    # full list is declared up front.
+    - android/**
+    - ios/**
+    - web/**
+    - windows/**
+    - macos/**
+    - linux/**
+  language:
+    strict-casts: true
+    strict-raw-types: true
+    strict-inference: true
+
+linter:
+  rules:
+    lines_longer_than_80_chars: false
+    sort_pub_dependencies: true
+    # This package is a verification suite (`publish_to: none`): its tests
+    # intentionally repeat literal fixtures in many scenarios and do not need
+    # to add `const` noise to every list/map argument.
+    prefer_const_literals_to_create_immutables: false
+    prefer_const_constructors: false
+    avoid_redundant_argument_values: false
+    cascade_invocations: false
+    unnecessary_statements: false

@@ -377,18 +377,18 @@ packages:
     dependency: "direct main"
     description:
       name: logixa_db_sync
-      sha256: edc3d5d0ceb4f13b372d1505f54e5ab4cbd778931eecdab2efa1a3ef9eb9b36a
+      sha256: "488ee5807d2f4a8a995d9a50eada9319304e6550833271dd9029e56d4f208e01"
       url: "https://pub.dev"
     source: hosted
-    version: "3.3.0"
+    version: "3.5.0"
   logixa_design_system:
     dependency: "direct main"
     description:
       name: logixa_design_system
-      sha256: cadfaef0a0d24954471f920c1e8e1ba65cf5ed3469588196ddf30ebe7cd5331c
+      sha256: f2d6871c2c9d405516541e9607ffd9c1e17f7bcd0b15675be14cc9eb9cc0608a
       url: "https://pub.dev"
     source: hosted
-    version: "1.3.8"
+    version: "1.4.0"
   logixa_logger:
     dependency: "direct main"
     description:
@@ -405,6 +405,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.3.1"
+  logixa_router:
+    dependency: "direct main"
+    description:
+      name: logixa_router
+      sha256: "12b2f40c564fdf611847ce49c6f317c99c24c15f0452514830ee6552e0479f24"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.1.1"
   logixa_state:
     dependency: "direct main"
     description:
@@ -814,10 +822,10 @@ packages:
     dependency: transitive
     description:
       name: url_launcher_android
-      sha256: b8073b1e5173d63afe1a18985a75896d72f759d3bc1817eb1ae8d26e8527cceb
+      sha256: "354293f20fde990bcab1781d316f25d9b288abe9d0f05eefc544cda9e9a383cc"
       url: "https://pub.dev"
     source: hosted
-    version: "6.3.35"
+    version: "6.3.36"
   url_launcher_ios:
     dependency: transitive
     description:

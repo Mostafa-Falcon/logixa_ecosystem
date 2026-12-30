@@ -16,6 +16,7 @@ import 'package:logixa_db_sync/logixa_db_sync.dart';
 import 'package:logixa_design_system/logixa_design_system.dart';
 import 'package:logixa_logger/logixa_logger.dart';
 import 'package:logixa_math/logixa_math.dart';
+import 'package:logixa_router/logixa_router.dart';
 import 'package:logixa_state/logixa_state.dart';
 
 void main() {
@@ -39,6 +40,70 @@ void main() {
       expect(store.count.value, 1);
       store.dispose();
     });
+
+    test(
+      'logixa_router resolves routes standalone and feeds logixa_logger',
+      () async {
+        final memory = MemoryLogSink(capacity: 50);
+        final pipeline = LogPipeline(sinks: [memory]);
+        final navLog = pipeline.module('router');
+
+        final matcher = LxRouteMatcher(
+          routes: const [
+            LxRoute(name: 'home', path: '/'),
+            LxRoute(name: 'order-details', path: '/orders/:orderId'),
+          ],
+        );
+
+        final match = matcher.match('/orders/409?view=items');
+        expect(match?.route.name, 'order-details');
+        expect(match?.pathParameters['orderId'], '409');
+        expect(match?.queryParameters['view'], 'items');
+
+        navLog.info(
+          'route.matched',
+          context: <String, Object?>{
+            'route': match!.route.name,
+            'orderId': match.pathParameters['orderId'],
+          },
+        );
+        await pipeline.flush();
+        expect(memory.records.single.context['route'], 'order-details');
+        await pipeline.dispose();
+      },
+    );
+
+    test(
+      'logixa_router resolves routes standalone and feeds logixa_logger',
+      () async {
+        final memory = MemoryLogSink(capacity: 50);
+        final pipeline = LogPipeline(sinks: [memory]);
+        final navLog = pipeline.module('router');
+
+        final matcher = LxRouteMatcher(
+          routes: const [
+            LxRoute(name: 'home', path: '/'),
+            LxRoute(name: 'order-details', path: '/orders/:orderId'),
+          ],
+        );
+
+        final match = matcher.match('/orders/409?view=items');
+        expect(match?.route.name, 'order-details');
+        expect(match?.pathParameters['orderId'], '409');
+        expect(match?.queryParameters['view'], 'items');
+
+        navLog.info(
+          'route.matched',
+          context: <String, Object?>{
+            'route': match!.route.name,
+            'orderId': match.pathParameters['orderId'],
+          },
+        );
+        await pipeline.flush();
+        expect(memory.records.single.context['route'], 'order-details');
+        await pipeline.dispose();
+      },
+    );
 
     test('logixa_design_system works standalone', () {
       final controller = LxThemeController();
@@ -333,7 +398,7 @@ void main() {
         );
         // Dispose inside the test body: the test binding fails the test when
         // a pending timer (or async sink work) is still alive after the body.
-        await tester.runAsync(() => pipeline.dispose());
+        await tester.runAsync(pipeline.dispose);
         await tester.pumpWidget(const SizedBox.shrink());
       },
     );
@@ -341,9 +406,9 @@ void main() {
 }
 
 class _CounterStore extends LxStore {
-  late final count = signal<int>(0, debugLabel: 'counter.count');
+  late final LxSignal<int> count = signal<int>(0, debugLabel: 'counter.count');
 
-  void increment() => count.update((v) => v + 1);
+  void increment() => count.update((int v) => v + 1);
 }
 
 class _CartLine {
@@ -354,9 +419,11 @@ class _CartLine {
 }
 
 class _CartStore extends LxStore {
-  late final lines = signal<List<_CartLine>>(<_CartLine>[]);
+  late final LxSignal<List<_CartLine>> lines = signal<List<_CartLine>>(
+    <_CartLine>[],
+  );
 
-  late final subtotal = computed<double>(
+  late final LxComputed<double> subtotal = computed<double>(
     () => Inventory.weightedAverageCost([
       for (final line in lines.value)
         {'quantity': line.quantity, 'unitCost': line.unitCost},
@@ -364,7 +431,7 @@ class _CartStore extends LxStore {
     debugLabel: 'cart.subtotal',
   );
 
-  late final margin = computed<double>(
+  late final LxComputed<double> margin = computed<double>(
     () => Finance.margin(subtotal.value + 500, subtotal.value),
     debugLabel: 'cart.margin',
   );
@@ -379,13 +446,18 @@ class _Task {
 Widget _titleCell(BuildContext context, _Task item) => Text(item.title);
 
 class _TaskStore extends LxStore {
-  late final tasks = signal<List<_Task>>(const <_Task>[
+  late final LxSignal<List<_Task>> tasks = signal<List<_Task>>(const <_Task>[
     _Task('Ship order'),
     _Task('Invoice #42'),
   ], debugLabel: 'tasks');
 
-  late final selected = signal<_Task?>(null, debugLabel: 'selected');
+  late final LxSignal<_Task?> selected = signal<_Task?>(
+    null,
+    debugLabel: 'selected',
+  );
 
+  // `onRowTap` expects a method tear-off, so this stays a method.
+  // ignore: use_setters_to_change_properties
   void select(_Task task) => selected.value = task;
 }
 
@@ -401,7 +473,10 @@ class _SyncStore extends LxStore {
   final _FakeSyncController controller;
   late final StreamSubscription<SyncEvent> _subscription;
 
-  late final status = signal<String>('idle', debugLabel: 'sync.status');
+  late final LxSignal<String> status = signal<String>(
+    'idle',
+    debugLabel: 'sync.status',
+  );
 
   @override
   void dispose() {

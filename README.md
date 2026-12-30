@@ -1,11 +1,37 @@
-# Logixa Ecosystem Guide
+# logixa_ecosystem
 
 <!-- LOGIXA:BADGES -->
+[![pub.dev](https://img.shields.io/pub/v/logixa_ecosystem.svg)](https://pub.dev/packages/logixa_ecosystem)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Dart](https://img.shields.io/badge/Dart-%5E3.13.0-0175C2?logo=dart)](https://dart.dev)
+[![Flutter](https://img.shields.io/badge/Flutter-%3E%3D3.24.0-02569B?logo=flutter)](https://flutter.dev)
 [![Logixa Digital Systems](https://img.shields.io/badge/Logixa-Digital%20Systems-111827?logo=github)](https://logixa-ds.vercel.app/)
 <!-- /LOGIXA:BADGES -->
 
-How to adopt the five Logixa packages **standalone** or **combined** — with
+<!-- LOGIXA:COMPANY -->
+Built and maintained by **Logixa Digital Systems** — Lead Architect: Eng. Mostafa Mousa (أبو رحيم / Abu Raheem).
+
+Integration guide and verification suite proving that the Logixa packages compose cleanly without mandatory coupling.
+
+> [logixa-ds.vercel.app](https://logixa-ds.vercel.app/)  ·  MIT licensed  ·  Dart ^3.13.0  ·  Flutter >=3.24.0
+<!-- /LOGIXA:COMPANY -->
+
+How to adopt the Logixa packages **standalone** or **combined** — with
 zero mandatory coupling between them.
+
+## Installation
+
+```yaml
+dependencies:
+  logixa_ecosystem: ^1.0.0
+```
+
+```dart
+import 'package:logixa_ecosystem/logixa_ecosystem.dart';
+```
+
+This package is the integration guide and verification suite; the runtime
+packages themselves are added individually as shown below.
 
 ---
 
@@ -21,6 +47,7 @@ accident:
 | [`logixa_state`](https://pub.dev/packages/logixa_state) | `flutter`, `meta` | No |
 | [`logixa_db_sync`](https://pub.dev/packages/logixa_db_sync) | `collection`, `connectivity_plus`, `crypto`, `encrypt`, `flutter`, `meta`, `path`, `path_provider`, `sqflite`, `supabase_flutter` | No |
 | [`logixa_math`](https://pub.dev/packages/logixa_math) | `meta` | No |
+| [`logixa_router`](https://pub.dev/packages/logixa_router) | `meta` | No |
 | [`logixa_logger`](https://pub.dev/packages/logixa_logger) | `meta` | No |
 
 **Consequences:**
@@ -41,7 +68,7 @@ Pick only what you need. Each snippet below is self-contained.
 
 ```yaml
 dependencies:
-  logixa_design_system: ^1.3.8
+  logixa_design_system: ^1.4.1
 ```
 
 ```dart
@@ -59,7 +86,7 @@ MaterialApp(
 
 ```yaml
 dependencies:
-  logixa_state: ^1.3.1
+  logixa_state: ^1.3.2
 ```
 
 ```dart
@@ -75,7 +102,7 @@ class CounterStore extends LxStore {
 
 ```yaml
 dependencies:
-  logixa_db_sync: ^3.5.0
+  logixa_db_sync: ^3.6.1
 ```
 
 ```dart
@@ -93,7 +120,7 @@ final controller = SyncController(
 
 ```yaml
 dependencies:
-  logixa_math: ^1.3.1
+  logixa_math: ^1.4.1
 ```
 
 ```dart
@@ -106,7 +133,7 @@ final total = Finance.amortizationSchedule(100000, 0.06 / 12, 12);
 
 ```yaml
 dependencies:
-  logixa_logger: ^1.2.1
+  logixa_logger: ^1.2.2
 ```
 
 ```dart
@@ -115,6 +142,27 @@ import 'package:logixa_logger/logixa_logger.dart';
 final pipeline = LogPipeline(sinks: [ConsoleLogSink()]);
 final log = pipeline.module('app');
 log.info('started');
+```
+
+### Just routing
+
+```yaml
+dependencies:
+  logixa_router: ^0.2.2
+```
+
+```dart
+import 'package:logixa_router/logixa_router.dart';
+
+final matcher = LxRouteMatcher(routes: const [
+  LxRoute(name: 'home', path: '/'),
+  LxRoute(name: 'user', path: '/users/:id', constraints: {'id': r'\d+'}),
+]);
+final match = matcher.match('/users/42');
+print(match?.pathParameters['id']); // 42
+
+final router = LxRouter(routes: matcher.routes, initialLocation: '/');
+await router.go('/users/42');
 ```
 
 ---
@@ -407,23 +455,53 @@ import `logixa_logger`.
 
 Each package versions independently under Semantic Versioning:
 
-| Package | Current | Bump policy |
+| Package | Current (pub.dev) | Bump policy |
 | :--- | :--- | :--- |
-| `logixa_design_system` | 1.3.8 | Minor for new widgets/tokens, patch for fixes |
-| `logixa_state` | 1.3.1 | Minor for new primitives, patch for fixes |
-| `logixa_db_sync` | 3.3.0 | Minor for new adapters/events, patch for fixes |
-| `logixa_math` | 1.3.1 | Minor for new algorithms, patch for fixes |
-| `logixa_logger` | 1.2.1 | Minor for new sinks/formatters, patch for fixes |
+| `logixa_design_system` | 1.4.1 | Minor for new widgets/tokens, patch for fixes |
+| `logixa_state` | 1.3.2 | Minor for new primitives, patch for fixes |
+| `logixa_db_sync` | 3.6.1 | Minor for new adapters/events, patch for fixes |
+| `logixa_math` | 1.4.1 | Minor for new algorithms, patch for fixes |
+| `logixa_logger` | 1.2.2 | Minor for new sinks/formatters, patch for fixes |
+| `logixa_router` | 0.2.2 | Minor for matcher/navigation features, patch for fixes |
 
 Because there are no inter-package constraints, upgrading one package can
 never break another.
 
 ---
 
-<!-- LOGIXA:FOOTER -->
-## License
+<!-- LOGIXA:ECOSYSTEM -->
+## Part of the Logixa ecosystem
 
-MIT — see the [LICENSE](LICENSE) file.
+Every Logixa package is **standalone by default** — adopt only what you
+need. They are also designed to compose: no package depends on another,
+so you can mix and match freely without version lock-in.
+
+| Package | Use it for |
+| :--- | :--- |
+| [`logixa_design_system`](https://pub.dev/packages/logixa_design_system) | UI kit, theming and ERP widgets |
+| [`logixa_state`](https://pub.dev/packages/logixa_state) | Signals, BLoC, commands and Arabic i18n |
+| [`logixa_db_sync`](https://pub.dev/packages/logixa_db_sync) | Offline-first SQLite to Supabase sync |
+| [`logixa_math`](https://pub.dev/packages/logixa_math) | ERP, payroll, finance and geodesy math |
+| [`logixa_logger`](https://pub.dev/packages/logixa_logger) | Structured, privacy-redacting telemetry |
+| [`logixa_router`](https://pub.dev/packages/logixa_router) | Typed pure-Dart routing and navigation |
+| [`logixa_cli`](https://pub.dev/packages/logixa_cli) | Developer CLI: diagnostics, compatibility and codegen |
+| **`logixa_ecosystem`** (this package) | Integration guide and verification suite |
+
+Integrations are opt-in and live in the host app, not in the libraries:
+bridge `logixa_state` to `logixa_logger` through `LxStateEngine.observer`,
+and feed `logixa_db_sync` (`SyncTelemetry.onEvent` / `SyncConfig.logger`),
+`logixa_math` (`LxMathTelemetry.onEvent`) and `logixa_router`
+(route/guard events) into `logixa_logger` with `LxTelemetryBridge`. See the
+[ecosystem guide](https://github.com/Mostafa-Falcon/logixa_ecosystem#readme)
+for end-to-end wiring, including the `LogPipeline.minLevel` gotcha that
+silently drops `debug` records.
+
+<!-- /LOGIXA:ECOSYSTEM -->
+
+<!-- LOGIXA:FOOTER -->
+## License & changelog
+
+MIT — see the [LICENSE](LICENSE) file and the [CHANGELOG](CHANGELOG.md) for release history.
 
 ## Credits
 
@@ -431,12 +509,7 @@ Developed by **Logixa Digital Systems** — Lead Architect:
 Eng. Mostafa Mousa (أبو رحيم / Abu Raheem).
 
 - **Official showcase**: [logixa-ds.vercel.app](https://logixa-ds.vercel.app/)
-- **Sources**: [github.com/Mostafa-Falcon](https://github.com/Mostafa-Falcon)
-- **Ecosystem guide**: this file — the single source of truth for wiring the
-  five packages together (see [Standalone adoption](#standalone-adoption) and
-  [Combined adoption](#combined-adoption)).
-- **Release history**: see each package's own changelog — [design system](https://github.com/Mostafa-Falcon/logixa_design_system/blob/main/CHANGELOG.md),
-  [state](https://github.com/Mostafa-Falcon/logixa_state/blob/main/CHANGELOG.md), [db sync](https://github.com/Mostafa-Falcon/logixa_db_sync/blob/main/CHANGELOG.md),
-  [math](https://github.com/Mostafa-Falcon/logixa_math/blob/main/CHANGELOG.md), [logger](https://github.com/Mostafa-Falcon/logixa_logger/blob/main/CHANGELOG.md).
+- **pub.dev**: [pub.dev/packages/logixa_ecosystem](https://pub.dev/packages/logixa_ecosystem)
+- **Source**: [github.com/Mostafa-Falcon/logixa_ecosystem](https://github.com/Mostafa-Falcon/logixa_ecosystem)
 
 <!-- /LOGIXA:FOOTER -->

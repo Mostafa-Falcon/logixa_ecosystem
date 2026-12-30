@@ -5,8 +5,6 @@
 // hooks and never import `logixa_logger`. Host applications attach the
 // adapters once at startup and every library starts reporting to the same
 // `LogPipeline`.
-library;
-
 import 'package:logixa_db_sync/logixa_db_sync.dart';
 import 'package:logixa_logger/logixa_logger.dart';
 import 'package:logixa_math/logixa_math.dart';
