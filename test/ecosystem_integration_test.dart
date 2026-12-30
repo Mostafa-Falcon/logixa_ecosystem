@@ -14,6 +14,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:logixa_db_sync/logixa_db_sync.dart';
 import 'package:logixa_design_system/logixa_design_system.dart';
+import 'package:logixa_ecosystem/logixa_ecosystem.dart';
 import 'package:logixa_logger/logixa_logger.dart';
 import 'package:logixa_math/logixa_math.dart';
 import 'package:logixa_router/logixa_router.dart';
@@ -402,7 +403,86 @@ void main() {
         await tester.pumpWidget(const SizedBox.shrink());
       },
     );
+
+    test('end-to-end: LxStore session + LxRouter guard + LxSyncTelemetryAdapter -> LogPipeline', () async {
+      final sink = MemoryLogSink(capacity: 50);
+      final pipeline = LogPipeline(minLevel: LogLevel.debug, sinks: [sink]);
+
+      // 1. Telemetry adapter bridges SyncTelemetry into LogPipeline without
+      // coupling logixa_db_sync to logixa_logger.
+      final syncAdapter = LxSyncTelemetryAdapter(pipeline.module('sync'))
+        ..attach();
+      addTearDown(() async {
+        syncAdapter.detach();
+        await pipeline.dispose();
+      });
+
+      SyncTelemetry.emit(
+        LxSyncEvent(
+          kind: LxSyncEventKind.failed,
+          name: 'LxDBSync.pushFailed',
+          timestamp: DateTime.now().toUtc(),
+          tableName: 'invoices',
+          error: const SyncError('timeout for token=secret_abc_123'),
+        ),
+      );
+
+      // 2. Reactive session store governs guarded route transitions.
+      final authStore = _SessionStore();
+      addTearDown(authStore.dispose);
+      final navLog = pipeline.module('nav');
+
+      final router = LxRouter(
+        initialLocation: '/home',
+        routes: [
+          const LxRoute(name: 'home', path: '/home'),
+          LxRoute(
+            name: 'billing',
+            path: '/billing',
+            guards: [
+              LxGuardCallback((ctx) {
+                if (!authStore.signedIn.value) {
+                  navLog.warn(
+                    'nav.blocked',
+                    context: <String, Object?>{'to': ctx.location},
+                  );
+                  return const LxGuardResult.reject(reason: 'auth-required');
+                }
+                return const LxGuardResult.allow();
+              }),
+            ],
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+
+      // Unauthenticated navigation stays on home.
+      final denied = await router.push<String>('/billing');
+      expect(denied, isNull);
+      expect(router.current?.match.route.name, 'home');
+
+      // Sign in via reactive store and retry navigation.
+      authStore.signedIn.value = true;
+      final accepted = await router.go('/billing');
+      expect(accepted.isCommitted, isTrue);
+      expect(router.current?.match.route.name, 'billing');
+
+      await pipeline.flush();
+      final syncRecord = sink.records.firstWhere((r) => r.module == 'sync');
+      expect(syncRecord.level, LogLevel.error);
+      expect(syncRecord.error.toString(), isNot(contains('secret_abc_123')));
+      expect(
+        sink.records.any(
+          (r) => r.module == 'nav' && r.message == 'nav.blocked',
+        ),
+        isTrue,
+      );
+    });
   });
+}
+
+class _SessionStore extends LxStore {
+  late final LxSignal<bool> signedIn = signal<bool>(false, debugLabel: 'auth');
 }
 
 class _CounterStore extends LxStore {

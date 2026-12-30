@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Checks version consistency across pubspec.yaml, CHANGELOG, README, tags, and pub.dev."""
+"""Checks version consistency across pubspec.yaml, CHANGELOG, README, Git tags, and pub.dev."""
 from __future__ import annotations
 
 import argparse
@@ -40,6 +40,17 @@ def changelog_top_version(pkg_dir: Path) -> str:
     return m.group(1) if m else ""
 
 
+def readme_install_version(pkg_dir: Path, package: str) -> str:
+    path = pkg_dir / "README.md"
+    if not path.exists():
+        return ""
+    m = re.search(
+        rf"{re.escape(package)}:\s*\^([0-9]+\.[0-9]+\.[0-9]+)",
+        read_text(path),
+    )
+    return m.group(1) if m else ""
+
+
 def current_git_branch(pkg_dir: Path) -> str:
     proc = subprocess.run(
         ["git", "-C", str(pkg_dir), "rev-parse", "--abbrev-ref", "HEAD"],
@@ -47,6 +58,24 @@ def current_git_branch(pkg_dir: Path) -> str:
         text=True,
     )
     return proc.stdout.strip() if proc.returncode == 0 else ""
+
+
+def tag_points_to_head(pkg_dir: Path, version: str) -> bool | None:
+    head = subprocess.run(
+        ["git", "-C", str(pkg_dir), "rev-parse", "HEAD"],
+        capture_output=True,
+        text=True,
+    )
+    tag = subprocess.run(
+        ["git", "-C", str(pkg_dir), "rev-list", "-n", "1", f"v{version}"],
+        capture_output=True,
+        text=True,
+    )
+    if head.returncode != 0:
+        return None
+    if tag.returncode != 0 or not tag.stdout.strip():
+        return False
+    return tag.stdout.strip() == head.stdout.strip()
 
 
 def query_pub_dev(package: str) -> str | None:
@@ -68,7 +97,12 @@ def main() -> int:
     parser.add_argument(
         "--live-pub",
         action="store_true",
-        help="Query pub.dev live API and verify ecosystem constraints match published versions.",
+        help="Query pub.dev live API (fails if unreachable) and verify ecosystem pins.",
+    )
+    parser.add_argument(
+        "--require-tags",
+        action="store_true",
+        help="Fail unless git tag v<version> exists and points to HEAD for each repo.",
     )
     args = parser.parse_args()
     root = Path(args.packages_root).resolve()
@@ -88,15 +122,40 @@ def main() -> int:
         if branch and branch != "main":
             failures.append(f"{pkg}: checked out branch is {branch!r}, expected 'main'")
 
-        pub_ver = query_pub_dev(pkg) if (args.live_pub and pkg != "logixa_ecosystem") else None
-        status_note = f"local={ver} branch={branch or 'n/a'} changelog={clog}"
-        if pub_ver:
-            status_note += f" pub.dev={pub_ver}"
-            m_pin = re.search(rf"^\s+{re.escape(pkg)}:\s*\^([0-9]+\.[0-9]+\.[0-9]+)", eco_pubspec, re.MULTILINE)
-            if m_pin and tuple(map(int, m_pin.group(1).split("."))) > tuple(map(int, pub_ver.split("."))):
+        if pkg != "logixa_ecosystem":
+            readme_ver = readme_install_version(pkg_dir, pkg)
+            if readme_ver != ver:
                 failures.append(
-                    f"logixa_ecosystem pins {pkg}: ^{m_pin.group(1)} > live pub.dev {pub_ver}"
+                    f"{pkg}: README install snippet {readme_ver!r} != pubspec {ver!r}"
                 )
+
+        if args.require_tags and pkg != "logixa_ecosystem":
+            tag_ok = tag_points_to_head(pkg_dir, ver)
+            if tag_ok is False:
+                failures.append(
+                    f"{pkg}: git tag v{ver} missing or does not point to HEAD"
+                )
+
+        status_note = f"local={ver} branch={branch or 'n/a'} changelog={clog}"
+        if args.live_pub and pkg != "logixa_ecosystem":
+            pub_ver = query_pub_dev(pkg)
+            if pub_ver is None:
+                failures.append(
+                    f"{pkg}: failed to verify live version from pub.dev API"
+                )
+            else:
+                status_note += f" pub.dev={pub_ver}"
+                m_pin = re.search(
+                    rf"^\s+{re.escape(pkg)}:\s*\^([0-9]+\.[0-9]+\.[0-9]+)",
+                    eco_pubspec,
+                    re.MULTILINE,
+                )
+                if m_pin and tuple(map(int, m_pin.group(1).split("."))) > tuple(
+                    map(int, pub_ver.split("."))
+                ):
+                    failures.append(
+                        f"logixa_ecosystem pins {pkg}: ^{m_pin.group(1)} > live pub.dev {pub_ver}"
+                    )
         print(f"  {pkg.ljust(22)} {status_note}")
 
     if failures:
@@ -104,7 +163,7 @@ def main() -> int:
         for item in failures:
             print(f"  - {item}", file=sys.stderr)
         return 1
-    print("\nOK: version and branch consistency verified.")
+    print("\nOK: version, README, and branch consistency verified.")
     return 0
 
 

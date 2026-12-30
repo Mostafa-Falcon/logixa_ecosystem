@@ -1,10 +1,9 @@
 name: CI
 
 # Verification suite for logixa_ecosystem.
-# This package is `publish_to: none` — it exists to prove that the five
-# Logixa packages can be adopted standalone and combined without coupling.
-# The suite runs the integration recipes published in README.md against the
-# local path dependencies, so documentation drift fails the build.
+# Checks out all sibling Logixa repositories alongside `logixa_ecosystem` so
+# `dependency_isolation_test.dart`, `scripts/check_dependencies.py`, and
+# `scripts/check_versions.py` execute against real sibling manifests in CI.
 
 on:
   pull_request:
@@ -21,20 +20,60 @@ concurrency:
 
 jobs:
   verify:
-    name: Flutter format, analyze, and ecosystem tests
+    name: Flutter format, analyze, ecosystem & isolation tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          path: logixa_ecosystem
+      - uses: actions/checkout@v4
+        with:
+          repository: Mostafa-Falcon/logixa_design_system
+          path: logixa_design_system
+      - uses: actions/checkout@v4
+        with:
+          repository: Mostafa-Falcon/logixa_state
+          path: logixa_state
+      - uses: actions/checkout@v4
+        with:
+          repository: Mostafa-Falcon/logixa_db_sync
+          path: logixa_db_sync
+      - uses: actions/checkout@v4
+        with:
+          repository: Mostafa-Falcon/logixa_math
+          path: logixa_math
+      - uses: actions/checkout@v4
+        with:
+          repository: Mostafa-Falcon/logixa_logger
+          path: logixa_logger
+      - uses: actions/checkout@v4
+        with:
+          repository: Mostafa-Falcon/logixa_router
+          path: logixa_router
+      - uses: actions/checkout@v4
+        with:
+          repository: Mostafa-Falcon/logixa_cli
+          path: logixa_cli
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.50.0'
+          flutter-version: '3.50.3'
           channel: stable
           cache: true
       - name: Resolve dependencies
+        working-directory: logixa_ecosystem
         run: flutter pub get
       - name: Check formatting
+        working-directory: logixa_ecosystem
         run: dart format --output=none --set-exit-if-changed lib test
       - name: Analyze
+        working-directory: logixa_ecosystem
         run: flutter analyze --fatal-infos
-      - name: Run tests
+      - name: Run integration & isolation tests
+        working-directory: logixa_ecosystem
         run: flutter test --reporter expanded
+      - name: Verify cross-package dependency isolation
+        working-directory: logixa_ecosystem
+        run: python3 scripts/check_dependencies.py --packages-root ..
+      - name: Verify package versions & README parity
+        working-directory: logixa_ecosystem
+        run: python3 scripts/check_versions.py --packages-root ..

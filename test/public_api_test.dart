@@ -1,3 +1,6 @@
+// Flutter 3.47+ deprecates package:flutter/material.dart in favor of
+// material_ui; keep the legacy import annotated until design_system migrates.
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:logixa_db_sync/logixa_db_sync.dart';
@@ -9,6 +12,7 @@ import 'package:logixa_router/logixa_router.dart';
 import 'package:logixa_state/logixa_state.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   group('Public API contracts across ecosystem packages', () {
     test(
       'all six runtime packages expose their canonical entrypoints cleanly',
