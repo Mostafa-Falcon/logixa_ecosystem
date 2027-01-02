@@ -82,7 +82,7 @@ MaterialApp(
 
 ```yaml
 dependencies:
-  logixa_state: ^1.3.1
+  logixa_state: ^1.7.0
 ```
 
 ```dart
@@ -144,7 +144,7 @@ log.info('started');
 
 ```yaml
 dependencies:
-  logixa_router: ^0.2.2
+  logixa_router: ^0.4.0
 ```
 
 ```dart
@@ -455,13 +455,14 @@ unpublished `main` tag:
 
 | Package | Verified pub.dev | GitHub `main` | Bump policy |
 | :--- | :--- | :--- | :--- |
-| `logixa_design_system` | `1.4.0` | `1.4.1` | Minor for new widgets/tokens, patch for fixes |
-| `logixa_state` | `1.3.1` | `1.3.2` | Minor for new primitives, patch for fixes |
-| `logixa_db_sync` | `3.5.0` | `3.6.1` | Minor for new adapters/events, patch for fixes |
-| `logixa_math` | `1.4.1` | `1.5.0` | Minor for new algorithms, patch for fixes |
+| `logixa_design_system` | `1.4.2` | `1.4.2` | Minor for new widgets/tokens, patch for fixes |
+| `logixa_state` | `1.7.0` | `1.7.0` | Minor for new primitives, patch for fixes |
+| `logixa_db_sync` | `3.6.2` | `3.6.2` | Minor for new adapters/events, patch for fixes |
+| `logixa_math` | `1.5.1` | `1.5.1` | Minor for new algorithms, patch for fixes |
 | `logixa_logger` | `1.2.2` | `1.2.2` | Minor for new sinks/formatters, patch for fixes |
-| `logixa_router` | `0.2.2` | `0.3.0` | Minor for matcher/navigation features, patch for fixes |
-| `logixa_cli` | `0.3.1` | `0.3.1` | Minor for CLI commands, patch for diagnostics fixes |
+| `logixa_router` | `0.4.0` | `0.4.0` | Minor for matcher/navigation features, patch for fixes |
+| `logixa_router_flutter` | `0.1.1` | `0.1.1` | Flutter adapter for `logixa_router`, patch for fixes |
+| `logixa_cli` | `0.5.0` | `0.5.0` | Minor for CLI commands, patch for diagnostics fixes |
 
 Because there are no inter-package constraints between runtime packages,
 upgrading one package never forces an upgrade of another. `logixa_ecosystem`

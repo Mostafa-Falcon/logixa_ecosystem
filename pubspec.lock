@@ -379,14 +379,14 @@ packages:
       path: "../logixa_db_sync"
       relative: true
     source: path
-    version: "3.6.1"
+    version: "3.6.2"
   logixa_design_system:
     dependency: "direct main"
     description:
       path: "../logixa_design_system"
       relative: true
     source: path
-    version: "1.4.1"
+    version: "1.4.2"
   logixa_logger:
     dependency: "direct main"
     description:
@@ -400,21 +400,21 @@ packages:
       path: "../logixa_math"
       relative: true
     source: path
-    version: "1.5.0"
+    version: "1.5.1"
   logixa_router:
     dependency: "direct main"
     description:
       path: "../logixa_router"
       relative: true
     source: path
-    version: "0.3.0"
+    version: "0.4.0"
   logixa_state:
     dependency: "direct main"
     description:
       path: "../logixa_state"
       relative: true
     source: path
-    version: "1.5.0"
+    version: "1.7.0"
   matcher:
     dependency: transitive
     description:

@@ -20,8 +20,8 @@ dependencies:
   logixa_design_system: ^1.4.0
   logixa_logger: ^1.2.2
   logixa_math: ^1.4.1
-  logixa_router: ^0.2.2
-  logixa_state: ^1.3.1
+  logixa_router: ^0.4.0
+  logixa_state: ^1.7.0
 
 dev_dependencies:
   flutter_test:

@@ -1,23 +1,23 @@
 schema_version: 1
 packages:
   logixa_design_system:
-    pub_dev: "1.4.0"
-    main_version: "1.4.1"
+    pub_dev: "1.4.2"
+    main_version: "1.4.2"
     publish_to_pub_dev: true
     cross_logixa_deps_allowed: false
   logixa_state:
-    pub_dev: "1.3.1"
-    main_version: "1.3.2"
+    pub_dev: "1.7.0"
+    main_version: "1.7.0"
     publish_to_pub_dev: true
     cross_logixa_deps_allowed: false
   logixa_db_sync:
-    pub_dev: "3.5.0"
-    main_version: "3.6.1"
+    pub_dev: "3.6.2"
+    main_version: "3.6.2"
     publish_to_pub_dev: true
     cross_logixa_deps_allowed: false
   logixa_math:
-    pub_dev: "1.4.1"
-    main_version: "1.5.0"
+    pub_dev: "1.5.1"
+    main_version: "1.5.1"
     publish_to_pub_dev: true
     cross_logixa_deps_allowed: false
   logixa_logger:
@@ -26,13 +26,18 @@ packages:
     publish_to_pub_dev: true
     cross_logixa_deps_allowed: false
   logixa_router:
-    pub_dev: "0.2.2"
-    main_version: "0.3.0"
+    pub_dev: "0.4.0"
+    main_version: "0.4.0"
     publish_to_pub_dev: true
     cross_logixa_deps_allowed: false
+  logixa_router_flutter:
+    pub_dev: "0.1.1"
+    main_version: "0.1.1"
+    publish_to_pub_dev: true
+    cross_logixa_deps_allowed: true
   logixa_cli:
-    pub_dev: "0.3.1"
-    main_version: "0.3.1"
+    pub_dev: "0.5.0"
+    main_version: "0.5.0"
     publish_to_pub_dev: true
     cross_logixa_deps_allowed: false
   logixa_ecosystem:
